@@ -1,0 +1,26 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened, and what did you expect?
+      description: For a description that was misread, include it together with the filters you expected.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Definition of the filters
+      description: The part of your `table()` method that matters. Leave out any real data.
+      render: php
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Versions
+      placeholder: PHP 8.4, Laravel 13, Filament 5.12, laravel/ai 1.7, this package 0.1.0
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: AI provider and model

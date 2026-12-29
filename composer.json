@@ -1,0 +1,73 @@
+{
+    "name": "pdmfc/filament-ai-filters",
+    "description": "Filter Filament tables by describing what you are looking for. AI fills in the filters you already defined, and nothing else.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "ai",
+        "filament",
+        "filament-plugin",
+        "filters",
+        "laravel",
+        "laravel-ai",
+        "natural-language",
+        "query-builder"
+    ],
+    "homepage": "https://github.com/pdmfc/filament-ai-filters",
+    "authors": [
+        {
+            "name": "João Mendonça",
+            "role": "Developer"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/pdmfc/filament-ai-filters/issues",
+        "source": "https://github.com/pdmfc/filament-ai-filters"
+    },
+    "require": {
+        "php": "^8.3",
+        "filament/tables": "^5.12.1",
+        "laravel/ai": "^1.3"
+    },
+    "require-dev": {
+        "filament/filament": "^5.12.1",
+        "larastan/larastan": "^3.16",
+        "laravel/pint": "^1.33",
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "pestphp/pest": "^4.0 || ^5.0",
+        "pestphp/pest-plugin-laravel": "^4.0 || ^5.0",
+        "pestphp/pest-plugin-livewire": "^4.0 || ^5.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Pdmfc\\FilamentAiFilters\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Pdmfc\\FilamentAiFilters\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Pdmfc\\FilamentAiFilters\\AiFiltersServiceProvider"
+            ]
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": "@php vendor/bin/testbench package:discover --ansi",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "format": "pint",
+        "test": "pest --parallel"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
