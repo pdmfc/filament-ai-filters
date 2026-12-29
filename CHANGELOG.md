@@ -4,6 +4,12 @@ Notable changes to this package. The format follows [Keep a Changelog](https://k
 
 ## Unreleased
 
+## 1.0.2 - 2026-12-29
+
+### Fixed
+
+- "More than" and "less than" were now and then applied the wrong way round. The model now gets a plain name for each comparison, such as `moreThan`, instead of the negation of another. Fake answers in your tests may use either these names or those of Filament.
+
 ## 1.0.1 - 2026-12-29
 
 ### Changed

@@ -291,3 +291,11 @@ it('tells the model what day it is', function (): void {
 
     expect(instructions())->toContain('Today is Sunday, 2026-05-10.');
 });
+
+it('gives the model a plain name for each comparison', function (): void {
+    askFor([]);
+
+    expect(instructions())
+        ->toContain('"atLeast":"number","lessThan":"number","atMost":"number","moreThan":"number"', '"onOrAfter":"date","before":"date","onOrBefore":"date","after":"date"')
+        ->not->toContain('isMin', 'isMax', 'isAfter', 'isBefore');
+});

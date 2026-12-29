@@ -24,6 +24,25 @@ final class FilterCompiler
 {
     public const string CURRENT_USER = '@me';
 
+    /**
+     * What the model calls the comparisons. In Filament some of them are the negation of another,
+     * as "more than" is of "at most", which models get backwards now and then.
+     */
+    public const array OPERATOR_NAMES = [
+        'isMin' => 'atLeast',
+        'isMin.inverse' => 'lessThan',
+        'isMax' => 'atMost',
+        'isMax.inverse' => 'moreThan',
+        'hasMin' => 'atLeast',
+        'hasMin.inverse' => 'lessThan',
+        'hasMax' => 'atMost',
+        'hasMax.inverse' => 'moreThan',
+        'isAfter' => 'onOrAfter',
+        'isAfter.inverse' => 'before',
+        'isBefore' => 'onOrBefore',
+        'isBefore.inverse' => 'after',
+    ];
+
     private const int MAX_CONDITIONS = 25;
 
     private const int MAX_IGNORED = 5;
@@ -371,6 +390,11 @@ final class FilterCompiler
     private function operator(Field $field, mixed $condition): array
     {
         $operator = is_array($condition) ? Arr::get($condition, 'operator') : null;
+
+        if (is_string($operator) && ! isset($field->operators[$operator])) {
+            $operator = Arr::first(array_keys(self::OPERATOR_NAMES, $operator, true), fn (string $name): bool => isset($field->operators[$name]));
+        }
+
         $operand = is_string($operator) ? ($field->operators[$operator] ?? null) : null;
 
         if (! is_string($operator) || $operand === null) {

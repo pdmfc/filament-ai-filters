@@ -212,7 +212,7 @@ it('filters orders from a description', function () {
 });
 ```
 
-Constraints of the query builder go by the name of the filter and their own, as in `queryBuilder.total`. Their operators are those of Filament, with `.inverse` for the negation: `isMin`, `contains.inverse`.
+Constraints of the query builder go by the name of the filter and their own, as in `queryBuilder.total`. Their operators are those of Filament, with `.inverse` for the negation: `isMin`, `contains.inverse`. Comparisons also go by the names the model gets: `atLeast`, `atMost`, `moreThan` and `lessThan` for numbers, `onOrAfter`, `onOrBefore`, `after` and `before` for dates.
 
 ## Troubleshooting
 
