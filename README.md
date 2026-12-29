@@ -37,8 +37,8 @@ They are the filters you already have. The model picks among them, the package c
 
 | | Supported |
 |---|---|
-| PHP | 8.3 or later |
-| Laravel | 12, 13 |
+| PHP | 8.3 to 8.6 |
+| Laravel | 12 (up to PHP 8.5), 13 |
 | Filament | 5.12.1 or later |
 | Laravel AI SDK | 1.3 or later |
 

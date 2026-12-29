@@ -23,6 +23,10 @@ jobs:
         php: ['8.3', '8.4', '8.5', '8.6']
         laravel: ['12', '13']
         dependencies: [lowest, highest]
+        exclude:
+          # Laravel 12 supports PHP up to 8.5.
+          - php: '8.6'
+            laravel: '12'
         include:
           - laravel: '12'
             testbench: ^10.0
