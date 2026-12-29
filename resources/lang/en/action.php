@@ -12,6 +12,7 @@ return [
     'add' => 'Add to current filters',
     'ignored' => 'Not applied: :conditions',
     'rule_limit' => 'too many conditions',
+    'unnamed' => 'part of the description',
 
     'applied' => [
         'title' => 'Filters applied',

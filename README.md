@@ -161,6 +161,7 @@ The answer of the model is treated as untrusted input, like that of a form:
 - **Values** must fit the operator: a real date, a number, an option that exists and is not disabled.
 - **Related records** are looked up through the select field of the filter, so `modifyQueryUsing()` and similar scopes apply. If a name matches several records and the filter takes only one, none is chosen.
 - **Sorting** is limited to the sortable columns on screen.
+- **Text written by the model** is never shown. What could not be applied is named with the labels of the table and the words of the description.
 - **Rule limits** of the query builder, `maxRules()` and `maxNestingDepth()`, are checked before applying the rules.
 
 What remains goes into the state of the filters, and Filament builds the query from it. The scopes and policies of your table apply as always. As with any filter, they are what decides which records a user may see.
@@ -241,7 +242,7 @@ See [CONTRIBUTING.md](https://github.com/pdmfc/filament-ai-filters/blob/main/CON
 
 ## Credits
 
-Made at [PDM](https://pdmfc.com) by João Mendonça, Cristian Zacca and Gustavo Caiano.
+Made at [PDM](https://pdmfc.com) by João Mendonça, [Cristian Zacca](https://github.com/criszacca) and Gustavo Caiano.
 
 ## License
 

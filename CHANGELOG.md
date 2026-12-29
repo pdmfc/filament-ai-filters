@@ -4,6 +4,13 @@ Notable changes to this package. The format follows [Keep a Changelog](https://k
 
 ## Unreleased
 
+## 1.0.1 - 2026-12-29
+
+### Changed
+
+- The notification of what could not be applied only shows labels of the table and words of the description, never text written by the model. `FilterCompiler::compile()` takes the description as its second argument.
+- The model is told to ignore instructions in the labels and options of the filters, which may come from the database.
+
 ## 1.0.0 - 2026-12-29
 
 ### Added

@@ -12,6 +12,7 @@ return [
     'add' => 'Añadir a los filtros actuales',
     'ignored' => 'No aplicado: :conditions',
     'rule_limit' => 'demasiadas condiciones',
+    'unnamed' => 'parte de la descripción',
 
     'applied' => [
         'title' => 'Filtros aplicados',

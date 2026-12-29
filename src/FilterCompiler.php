@@ -35,6 +35,8 @@ final class FilterCompiler
      */
     private array $current = [];
 
+    private string $description = '';
+
     /**
      * @var array<int, string>
      */
@@ -56,11 +58,13 @@ final class FilterCompiler
 
     /**
      * @param  array<mixed>  $answer
+     * @param  string  $description  what the person typed
      * @param  array<mixed>  $current  the state of the filters, when new rules are to be added to the ones in it
      */
-    public function compile(array $answer, array $current = []): CompiledFilters
+    public function compile(array $answer, string $description, array $current = []): CompiledFilters
     {
         $this->current = $current;
+        $this->description = $description;
         $this->count = 0;
         $this->ignored = [];
         $this->states = [];
@@ -260,20 +264,34 @@ final class FilterCompiler
 
     /**
      * What to call, in front of the user, a condition that cannot be applied.
+     *
+     * It is always a label of the table or words of the user, never text that the model wrote,
+     * which would let anyone have it answer something else in the notification.
      */
     private function describe(mixed $condition): string
     {
         if (is_array($condition)) {
             $key = Arr::get($condition, 'field');
-            $condition = is_string($key) ? ($this->fields[$key]->label ?? $key) : '';
+
+            if (is_string($key) && isset($this->fields[$key])) {
+                return Str::limit($this->fields[$key]->label, 60);
+            }
+
+            $condition = $key;
         }
 
-        return is_string($condition) ? Str::limit(Str::squish($condition), 60) : '';
+        if (! is_string($condition) || trim($condition) === '') {
+            return '';
+        }
+
+        return $this->wasTyped($condition)
+            ? Str::limit(Str::squish($condition), 60)
+            : __('filament-ai-filters::action.unnamed');
     }
 
     private function describeValue(Field $field, mixed $value): string
     {
-        $value = collect(is_array($value) ? Arr::flatten($value) : [$value])->filter(fn (mixed $part): bool => is_scalar($part))->implode(', ');
+        $value = collect(is_array($value) ? Arr::flatten($value) : [$value])->filter(fn (mixed $part): bool => is_scalar($part) && $this->wasTyped((string) $part))->implode(', ');
 
         return $value === '' ? $field->label : Str::limit("{$field->label}: {$value}", 60);
     }
@@ -449,5 +467,10 @@ final class FilterCompiler
     private function value(mixed $condition): mixed
     {
         return is_array($condition) ? Arr::get($condition, 'value') : null;
+    }
+
+    private function wasTyped(string $text): bool
+    {
+        return Str::contains(Str::squish($this->description), Str::squish($text), ignoreCase: true);
     }
 }

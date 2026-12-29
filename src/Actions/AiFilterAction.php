@@ -196,7 +196,7 @@ class AiFilterAction extends Action
             throw new Halt;
         }
 
-        $filters = (new FilterCompiler($fields, array_keys($columns)))->compile($answer, $add ? $this->currentStates($livewire) : []);
+        $filters = (new FilterCompiler($fields, array_keys($columns)))->compile($answer, $description, $add ? $this->currentStates($livewire) : []);
 
         if ($filters->isEmpty()) {
             $this->notify('nothing', $filters->ignored)->warning()->send();
@@ -216,7 +216,7 @@ class AiFilterAction extends Action
      */
     private function notify(string $outcome, array $ignored = []): Notification
     {
-        // What was ignored comes from the model or from the person, so it is escaped.
+        // What was ignored may be in the words of the person, so it is escaped.
         $body = $ignored === []
             ? __("filament-ai-filters::action.{$outcome}.body")
             : __('filament-ai-filters::action.ignored', ['conditions' => e(implode(' · ', $ignored))]);

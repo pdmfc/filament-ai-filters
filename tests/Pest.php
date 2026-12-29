@@ -31,11 +31,11 @@ function fakeAnswer(array $answer): void
  * @param  array<mixed>  $conditions
  * @param  array<string, mixed>  $rest
  */
-function askFor(array $conditions, array $rest = []): Testable
+function askFor(array $conditions, array $rest = [], string $description = 'orders'): Testable
 {
     fakeAnswer(['conditions' => $conditions, ...$rest]);
 
-    return livewire(OrdersTable::class)->callAction(TestAction::make('aiFilter')->table(), ['description' => 'orders']);
+    return livewire(OrdersTable::class)->callAction(TestAction::make('aiFilter')->table(), ['description' => $description]);
 }
 
 /**
