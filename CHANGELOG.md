@@ -4,6 +4,8 @@ Notable changes to this package. The format follows [Keep a Changelog](https://k
 
 ## Unreleased
 
+## 1.0.0 - 2026-12-29
+
 ### Added
 
 - `AiFilterAction`, which fills in the filters of a table from a description in plain language.
