@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\ServiceProvider;
+use Pdmfc\FilamentAiFilters\AiFiltersServiceProvider;
 use Pdmfc\FilamentAiFilters\Tests\Fixtures\OrdersTable;
 
 use function Pest\Livewire\livewire;
@@ -25,15 +26,13 @@ it('shows the action in the language of the application', function (): void {
     livewire(OrdersTable::class)->assertSee('Filtro com IA');
 });
 
-it('publishes the configuration and the translations', function (): void {
-    $this->artisan('vendor:publish', ['--tag' => ['filament-ai-filters-config', 'filament-ai-filters-translations']])->assertSuccessful();
+it('offers the configuration and the translations for publishing', function (string $tag, string $destination): void {
+    // Publishing for real would write to the application that the parallel processes share.
+    $paths = ServiceProvider::pathsToPublish(AiFiltersServiceProvider::class, $tag);
 
-    $files = [config_path('filament-ai-filters.php'), lang_path('vendor/filament-ai-filters')];
-
-    try {
-        expect($files[0])->toBeFile()->and($files[1])->toBeDirectory();
-    } finally {
-        File::delete($files[0]);
-        File::deleteDirectory($files[1]);
-    }
-});
+    expect(array_values($paths))->toBe([base_path($destination)])
+        ->and(file_exists((string) array_key_first($paths)))->toBeTrue();
+})->with([
+    ['filament-ai-filters-config', 'config/filament-ai-filters.php'],
+    ['filament-ai-filters-translations', 'lang/vendor/filament-ai-filters'],
+]);
