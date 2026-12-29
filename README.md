@@ -12,6 +12,8 @@ They are the filters you already have. The model picks among them, the package c
 
 ![The filters of a table being filled in from a description](https://raw.githubusercontent.com/pdmfc/filament-ai-filters/main/art/demo.gif)
 
+[![Watch the 43-second video: 17 clicks, or one sentence](https://raw.githubusercontent.com/pdmfc/filament-ai-filters/main/art/video.jpg)](https://youtu.be/mTxhPJ0E2aQ)
+
 - **No SQL from the model.** It answers with field names, operators and values. Whatever the table does not offer is discarded.
 - **Honest about what it left out.** When part of a description cannot be applied, a notification says which part.
 - **Your records stay home.** The provider gets the definition of the filters. Customers, users and other related records are looked up in your application.
