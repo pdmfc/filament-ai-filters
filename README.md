@@ -237,6 +237,10 @@ See [CHANGELOG.md](https://github.com/pdmfc/filament-ai-filters/blob/main/CHANGE
 
 See [CONTRIBUTING.md](https://github.com/pdmfc/filament-ai-filters/blob/main/CONTRIBUTING.md). For vulnerabilities, see [SECURITY.md](https://github.com/pdmfc/filament-ai-filters/blob/main/SECURITY.md).
 
+## Credits
+
+Made at [PDM](https://pdmfc.com) by João Mendonça, Cristian Zacca and Gustavo Caiano.
+
 ## License
 
 MIT. See [LICENSE.md](https://github.com/pdmfc/filament-ai-filters/blob/main/LICENSE.md).
