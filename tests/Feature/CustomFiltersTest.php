@@ -8,6 +8,7 @@ use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Field as FormField;
+use Filament\Forms\Components\MorphToSelect;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -206,6 +207,7 @@ it('leaves out the inputs it cannot fill in', function (Closure $input): void {
 })->with([
     'tags' => [fn () => TagsInput::make('value')],
     'time' => [fn () => TimePicker::make('value')],
+    'record of several types' => [fn () => MorphToSelect::make('subject')->types([MorphToSelect\Type::make(Customer::class)->titleAttribute('name')])],
     'inside a repeater' => [fn () => Repeater::make('items')->schema([TextInput::make('value')])->default([['value' => 'a']])],
     'hidden' => [fn () => TextInput::make('value')->hidden()],
     'disabled' => [fn () => TextInput::make('value')->disabled()],

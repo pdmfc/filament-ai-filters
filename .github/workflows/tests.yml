@@ -28,6 +28,9 @@ jobs:
           # Laravel 12 supports PHP up to 8.5.
           - php: '8.6'
             laravel: '12'
+          # Filament 4 comes with Livewire 3, whose plugin for Pest does not install on PHP 8.6 yet.
+          - php: '8.6'
+            filament: '4'
         include:
           - laravel: '12'
             testbench: ^10.0

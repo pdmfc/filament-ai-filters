@@ -7,6 +7,7 @@ namespace Pdmfc\FilamentAiFilters\Tests\Fixtures;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Order extends Model
@@ -32,6 +33,14 @@ class Order extends Model
             'ordered_on' => '2026-05-10',
             ...$attributes,
         ]);
+    }
+
+    /**
+     * @return MorphTo<Model, $this>
+     */
+    public function subject(): MorphTo
+    {
+        return $this->morphTo();
     }
 
     public function customer(): BelongsTo

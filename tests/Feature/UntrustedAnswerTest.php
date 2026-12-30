@@ -145,10 +145,27 @@ it('keeps the first of two conditions on a filter that holds one', function (): 
 });
 
 it('caps the number of conditions', function (): void {
-    $livewire = askFor(array_fill(0, 40, condition('rules.total', 'isMin', 1)));
+    $livewire = askFor([...array_fill(0, 25, condition('rules.total', 'isMin', 1)), condition('channel', 'is', 'web')]);
 
     expect($livewire->get('tableFilters.rules.rules'))->toHaveCount(25);
+
+    $livewire
+        ->assertSet('tableFilters.channel.value', null)
+        ->assertNotified(Notification::make()->warning()->persistent()
+            ->title(__('filament-ai-filters::action.applied.title'))
+            ->body(__('filament-ai-filters::action.ignored', ['conditions' => 'Channel'])));
 });
+
+it('says that alternatives outside a query builder were not applied', function (array $alternatives, string $label): void {
+    askFor([['any' => $alternatives]])
+        ->assertSet('tableFilters.rules.rules', [])
+        ->assertNotified(Notification::make()->warning()
+            ->title(__('filament-ai-filters::action.nothing.title'))
+            ->body(__('filament-ai-filters::action.ignored', ['conditions' => $label])));
+})->with([
+    'in one filter' => [[condition('channel', 'is', 'web'), condition('channel', 'is', 'phone')], 'Channel'],
+    'across filters' => [[condition('rules.total', 'isMin', 1), condition('channel', 'is', 'web')], 'Channel'],
+]);
 
 it('stays within the limits of the query builder, which would otherwise show every record', function (array $conditions, int $kept): void {
     OrdersTable::$configureUsing = function (Table $table): Table {

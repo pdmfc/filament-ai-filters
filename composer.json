@@ -1,6 +1,6 @@
 {
     "name": "pdmfc/filament-ai-filters",
-    "description": "Filter Filament tables by describing what you are looking for. AI fills in the filters you already defined, and nothing else.",
+    "description": "Filter Filament tables by describing what you are looking for. AI fills in your own filters, custom ones included, and every answer is checked.",
     "license": "MIT",
     "type": "library",
     "keywords": [

@@ -8,7 +8,9 @@
 
 Your users type "unpaid orders over 500 from last month, most recent first" and the filters of the table fill themselves in.
 
-They are the filters you already have. The model picks among them, the package checks every pick against the table, and Filament runs the query. The user sees the result as ordinary filters, to review, change or remove.
+They are the filters you already have, on Filament 4 and 5: selects, toggles, the whole query builder, and custom filters with inputs of your own. A name that no filter covers goes to the search of the table.
+
+The model only picks. The package checks every pick against the table, Filament runs the query, and the user sees the result as ordinary filters, to review, change or remove. A notification names what was understood but could not be applied.
 
 ![The filters of a table being filled in from a description](https://raw.githubusercontent.com/pdmfc/filament-ai-filters/main/art/demo.gif)
 
@@ -16,11 +18,12 @@ They are the filters you already have. The model picks among them, the package c
 
 ## What sets it apart
 
-- **Every answer is checked.** The model writes no SQL. It answers with field names, operators and values, and whatever the table does not offer, or your validation rules do not accept, is discarded.
-- **Honest about what it left out.** When part of a description cannot be applied, a notification says which part.
+- **Your custom filters work too.** Those with a `schema()` need no setup, and [one method](#filters-with-inputs-of-your-own) covers inputs of your own or of another plugin.
+- **The whole query builder.** Every built-in constraint, with "or", negation and relationships, and [your own operators](#operators-of-your-own).
+- **Filters and search together.** In "unpaid orders of Amira", "unpaid" becomes a filter and "Amira" goes to the [search](#search).
+- **It says what it left out.** When it knows that part of a description was not applied, a notification names that part.
+- **Every answer is checked.** The model writes no SQL. What the table does not offer, or your validation rules do not accept, is discarded.
 - **Your records stay home.** The provider gets the definition of the filters. Customers, users and other related records are looked up in your application.
-- **The whole query builder.** Every built-in constraint, with "or", negation and relationships, and your own operators.
-- **Your own filters too.** Filters with a `schema()` work as they are, and [one method](#filters-with-inputs-of-your-own) covers those with inputs of your own or of another plugin.
 - **It behaves like a person.** The form of the filters shows the result, the table goes back to the first page, and session persistence works.
 - **Tested where you use it.** On Filament 4 and 5, Laravel 12 and 13, and PHP 8.3 to 8.6, with mutation testing to check the tests themselves.
 - **Any provider of the [Laravel AI SDK](https://laravel.com/docs/ai-sdk)**, with failover from one to the next.
@@ -49,7 +52,7 @@ They are the filters you already have. The model picks among them, the package c
 |---|---|
 | PHP | 8.3 to 8.6 |
 | Laravel | 12 (up to PHP 8.5), 13 |
-| Filament | 4 (4.17.1 or later), 5 (5.12.1 or later) |
+| Filament | 4 (4.17.1 or later, tested up to PHP 8.5), 5 (5.12.1 or later) |
 | Laravel AI SDK | 1.3 or later |
 
 ## Installation
@@ -365,7 +368,7 @@ See [CONTRIBUTING.md](https://github.com/pdmfc/filament-ai-filters/blob/main/CON
 
 ## Credits
 
-Made at [PDM](https://pdmfc.com) by João Mendonça, [Cristian Zacca](https://github.com/criszacca) and Gustavo Caiano.
+Made at [PDM](https://pdmfc.com) by [João Mendonça](https://github.com/HenriqueSPin), [Cristian Zacca](https://github.com/criszacca) and Gustavo Caiano.
 
 ## License
 

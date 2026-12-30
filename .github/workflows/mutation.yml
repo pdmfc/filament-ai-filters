@@ -31,4 +31,13 @@ jobs:
 
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
 
+      # Pest takes any failure for a change that was noticed. If the tests cannot pass
+      # the way it runs them, on their own and as part of a parallel run, the score means nothing.
+      - name: Tests without any change
+        run: vendor/bin/pest --compact
+        env:
+          LARAVEL_PARALLEL_TESTING: 1
+          PARATEST: 1
+          TEST_TOKEN: 0
+
       - run: composer mutate
