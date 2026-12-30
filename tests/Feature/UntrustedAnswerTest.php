@@ -26,7 +26,8 @@ it('leaves the table alone when no condition is valid', function (mixed $conditi
 })->with([
     'unknown field' => [condition('rules.password', 'contains', 'a')],
     'raw column of the table' => [condition('orders.total', 'isMin', 1)],
-    'filter with its own schema' => [condition('reference', 'is', 'ORD-1')],
+    'filter with a schema, without the input' => [condition('reference', 'is', 'ORD-1')],
+    'input that is not in the schema' => [condition('reference.total', 'is', 'ORD-1')],
     'unknown operator' => [condition('rules.total', '>= 0 OR 1=1', 1)],
     'operator of another type' => [condition('rules.total', 'contains', '1')],
     'operator hidden by the constraint' => [condition('rules.reference', 'isFilled')],
@@ -181,14 +182,14 @@ it('only sorts by the sortable columns on screen', function (mixed $sort, ?strin
 
 it('does not offer hidden filters nor accept them', function (): void {
     OrdersTable::$configureUsing = function (Table $table): Table {
-        $table->getFilter('channel')?->hidden();
+        $table->getFilter('gifts')?->hidden();
 
         return $table;
     };
 
-    askFor([condition('channel', 'is', 'phone')])->assertNotified(__('filament-ai-filters::action.nothing.title'));
+    askFor([condition('gifts', 'isActive')])->assertNotified(__('filament-ai-filters::action.nothing.title'));
 
-    FilterAgent::assertPrompted(fn ($prompt): bool => ! str_contains((string) $prompt->agent->instructions(), '"field":"channel"'));
+    FilterAgent::assertPrompted(fn ($prompt): bool => ! str_contains((string) $prompt->agent->instructions(), '"field":"gifts"'));
 });
 
 it('does not accept disabled options', function (): void {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\Http;
+use Laravel\Ai\Prompts\AgentPrompt;
 use Livewire\Features\SupportTesting\Testable;
 use Pdmfc\FilamentAiFilters\Agents\FilterAgent;
 use Pdmfc\FilamentAiFilters\Tests\Fixtures\OrdersTable;
@@ -44,4 +45,28 @@ function askFor(array $conditions, array $rest = [], string $description = 'orde
 function condition(string $field, string $operator, mixed $value = null): array
 {
     return ['field' => $field, 'operator' => $operator, 'value' => $value];
+}
+
+/**
+ * The action, as it sits in the table of orders.
+ */
+function aiFilter(): TestAction
+{
+    return TestAction::make('aiFilter')->table();
+}
+
+/**
+ * What the model was told the last time it was asked.
+ */
+function instructions(): string
+{
+    $instructions = '';
+
+    FilterAgent::assertPrompted(function (AgentPrompt $prompt) use (&$instructions): bool {
+        $instructions = (string) $prompt->agent->instructions();
+
+        return true;
+    });
+
+    return $instructions;
 }

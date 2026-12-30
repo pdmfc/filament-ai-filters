@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Pdmfc\FilamentAiFilters\Enums;
 
+use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Field as FormField;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\QueryBuilder\Constraints\BooleanConstraint\Operators\IsTrueOperator;
 use Filament\QueryBuilder\Constraints\DateConstraint\Operators\IsAfterOperator;
 use Filament\QueryBuilder\Constraints\DateConstraint\Operators\IsBeforeOperator;
@@ -16,15 +22,18 @@ use Filament\QueryBuilder\Constraints\Operators\Operator;
 use Filament\QueryBuilder\Constraints\RelationshipConstraint\Operators as RelationshipOperators;
 use Filament\QueryBuilder\Constraints\SelectConstraint\Operators\IsOperator;
 use Filament\QueryBuilder\Constraints\TextConstraint\Operators as TextOperators;
+use Pdmfc\FilamentAiFilters\OptionMatcher;
 
 /**
- * The kind of value an operator compares with.
+ * The kind of value that an operator compares with, or that an input takes.
  */
 enum Operand: string
 {
+    case Boolean = 'boolean';
     case Choice = 'choice';
     case Count = 'count';
     case Date = 'date';
+    case DateTime = 'datetime';
     case Month = 'month';
     case None = 'none';
     case Number = 'number';
@@ -32,7 +41,25 @@ enum Operand: string
     case Year = 'year';
 
     /**
-     * Operators this package does not know, such as your own, are not offered to the model.
+     * Get the kind of value that an input takes.
+     *
+     * There is no safe way to fill in an input of any other kind, so it is not offered to the model.
+     */
+    public static function tryFromInput(FormField $input): ?self
+    {
+        return match (true) {
+            OptionMatcher::for($input) !== null => self::Choice,
+            $input instanceof Checkbox, $input instanceof Toggle => self::Boolean,
+            $input instanceof DateTimePicker && ! $input->hasDate() => null,
+            $input instanceof DateTimePicker => $input->hasTime() ? self::DateTime : self::Date,
+            $input instanceof TextInput => $input->getType() === 'number' ? self::Number : self::Text,
+            $input instanceof Textarea => self::Text,
+            default => null,
+        };
+    }
+
+    /**
+     * Get the kind of value that a built-in operator of the query builder compares with.
      */
     public static function tryFromOperator(Operator $operator): ?self
     {

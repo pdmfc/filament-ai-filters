@@ -157,3 +157,16 @@ it('applies alternatives, alone or in groups', function (): void {
         ->assertCanSeeTableRecords([$gift, $inJune])
         ->assertCanNotSeeTableRecords($neither);
 });
+
+it('keeps a time only where times are compared', function (string $field, string $date): void {
+    $rules = askFor([condition($field, 'onOrBefore', '2026-05-31')])->get('tableFilters.rules.rules');
+
+    expect(collect($rules)->sole()['data']['settings']['date'])->toBe($date);
+})->with([
+    'date' => ['rules.ordered_on', '2026-05-31'],
+    'date and time' => ['rules.shipped_at', '2026-05-31 23:59:59'],
+]);
+
+it('counts related records from one, as the query builder does', function (int $count, string $outcome): void {
+    askFor([condition('rules.tags', 'equals', $count)])->assertNotified(__("filament-ai-filters::action.{$outcome}.title"));
+})->with([[0, 'nothing'], [1, 'applied']]);

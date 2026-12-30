@@ -10,19 +10,25 @@ namespace Pdmfc\FilamentAiFilters;
 final readonly class CompiledFilters
 {
     /**
-     * @param  array<string, array<string, mixed>>  $states  the new state of each filter, by filter name
+     * Create a new set of compiled filters.
+     *
+     * @param  array<string, array<string, mixed>>  $states  the new values of each filter, by filter name and path
+     * @param  string|null  $search  what to look for in the search of the table
      * @param  array{column: string, direction: string}|null  $sort
      * @param  array<int, string>  $ignored  what was asked for and could not be applied
      */
     public function __construct(
         public array $states = [],
         public ?array $sort = null,
-        public int $count = 0,
+        public ?string $search = null,
         public array $ignored = [],
     ) {}
 
+    /**
+     * Determine if there is nothing to apply.
+     */
     public function isEmpty(): bool
     {
-        return $this->states === [] && $this->sort === null;
+        return $this->states === [] && $this->sort === null && $this->search === null;
     }
 }

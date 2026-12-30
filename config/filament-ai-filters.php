@@ -53,6 +53,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Search
+    |--------------------------------------------------------------------------
+    |
+    | When a description has a name or a code that no filter covers, it goes to
+    | the search of the table, if the table has one. Only words that the person
+    | typed are searched for. A table can override this with "search()".
+    |
+    */
+
+    'search' => (bool) env('AI_FILTERS_SEARCH', true),
+
+    /*
+    |--------------------------------------------------------------------------
     | Options sent to the provider
     |--------------------------------------------------------------------------
     |

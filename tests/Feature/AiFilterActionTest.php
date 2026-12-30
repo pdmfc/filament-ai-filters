@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-use Filament\Actions\Testing\TestAction;
 use Filament\Tables\Table;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Str;
 use Laravel\Ai\Exceptions\ProviderOverloadedException;
 use Laravel\Ai\Prompts\AgentPrompt;
 use Pdmfc\FilamentAiFilters\Actions\AiFilterAction;
@@ -19,27 +20,9 @@ use Pdmfc\FilamentAiFilters\Tests\Fixtures\User;
 
 use function Pest\Livewire\livewire;
 
-function aiFilter(): TestAction
-{
-    return TestAction::make('aiFilter')->table();
-}
-
 function configureAction(Closure $configure): void
 {
     OrdersTable::$configureUsing = fn (Table $table): Table => $table->headerActions([$configure(AiFilterAction::make())]);
-}
-
-function instructions(): string
-{
-    $instructions = '';
-
-    FilterAgent::assertPrompted(function (AgentPrompt $prompt) use (&$instructions): bool {
-        $instructions = (string) $prompt->agent->instructions();
-
-        return true;
-    });
-
-    return $instructions;
 }
 
 it('works in the header of a resource page', function (): void {
@@ -76,6 +59,7 @@ it('fills in the filters form, deferred or not', function (bool $isDeferred): vo
 })->with([true, false]);
 
 it('replaces the filters it can read and leaves the others', function (): void {
+    configureAction(fn (AiFilterAction $action) => $action->except(['reference']));
     fakeAnswer(['conditions' => [condition('channel', 'is', 'phone')]]);
 
     livewire(OrdersTable::class)
@@ -141,7 +125,7 @@ it('requires a description of a reasonable length', function (string $descriptio
 ]);
 
 it('reports the failure of the provider and keeps the modal open', function (Closure|string $answer): void {
-    $this->withoutExceptionHandling();
+    Exceptions::fake();
     FilterAgent::fake([$answer]);
 
     livewire(OrdersTable::class)
@@ -150,10 +134,13 @@ it('reports the failure of the provider and keeps the modal open', function (Clo
         ->assertActionHalted(aiFilter())
         ->assertNotified(__('filament-ai-filters::action.failed.title'))
         ->assertSet('tableFilters.channel.value', 'web');
+
+    Exceptions::assertReportedCount(1);
 })->with([
     'overloaded' => [fn () => fn () => throw ProviderOverloadedException::forProvider('openai')],
     'not JSON' => ['I cannot help with that.'],
     'broken JSON' => ['{"conditions": ['],
+    'JSON that was cut short' => ['{"conditions": [{"field": "channel", "operator": "is", "value": "phone"}, {"fie'],
     'empty' => [''],
 ]);
 
@@ -166,6 +153,8 @@ it('reads JSON wrapped in other text', function (string $answer): void {
 })->with([
     'code fence' => ["```json\n{\"conditions\": [{\"field\": \"channel\", \"operator\": \"is\", \"value\": \"phone\"}]}\n```"],
     'sentence' => ['Here it is: {"conditions": [{"field": "channel", "operator": "is", "value": "phone"}]} Enjoy!'],
+    'sentence with braces and quotes' => ['The {filters} you asked: {"conditions": [{"field": "channel", "operator": "is", "value": "phone"}], "unsupported": ["a } or \\" {"]} Enjoy {it}!'],
+    'second thoughts' => ['{"conditions": [{"field": "channel", "operator": "is", "value": "web"}]} Sorry: {"conditions": [{"field": "channel", "operator": "is", "value": "phone"}]}'],
 ]);
 
 it('asks once for the same description while the answer is cached', function (int $ttl, int $prompts): void {
@@ -253,7 +242,7 @@ it('keeps the excluded filters and constraints from the model', function (): voi
         ->assertNotified(__('filament-ai-filters::action.nothing.title'));
 
     expect(instructions())
-        ->not->toContain('"field":"channel"', '"field":"rules.channel"', '"field":"rules.total"')
+        ->not->toContain('"field":"channel"')->not->toContain('"field":"rules.channel"')->not->toContain('"field":"rules.total"')
         ->toContain('"field":"rules.items"');
 });
 
@@ -273,8 +262,26 @@ it('sends the definition of the filters and no records', function (): void {
 
     expect(instructions())
         ->toContain('"options":{"web":"Website","phone":"By phone"}', '"me":true', 'Reference')
-        ->not->toContain('Ada Lovelace', 'ada@example.com', 'Harbour Books', 'Leave at the door');
+        ->not->toContain('Ada Lovelace')->not->toContain('ada@example.com')->not->toContain('Harbour Books')->not->toContain('Leave at the door');
 });
+
+it('describes which fields take several values and which can be put as alternatives', function (): void {
+    askFor([]);
+
+    expect(instructions())
+        ->toContain('only with fields that start with "rules.", the same for all of them')
+        ->and(collect(explode("\n", instructions()))->filter(fn (string $line): bool => str_contains($line, '"many":true'))
+            ->map(fn (string $line): string => Str::betweenFirst($line, '"field":"', '"'))->values()->all())
+        ->toBe(['status', 'rules.channel', 'rules.tags']);
+});
+
+it('lists the options up to the limit', function (int $limit, bool $isListed): void {
+    Config::set('filament-ai-filters.max_listed_options', $limit);
+
+    askFor([]);
+
+    expect(str_contains(instructions(), 'By phone'))->toBe($isListed);
+})->with(['at the limit' => [2, true], 'over the limit' => [1, false]]);
 
 it('leaves long lists of options out and matches them in the application', function (): void {
     Config::set('filament-ai-filters.max_listed_options', 1);
@@ -296,6 +303,7 @@ it('gives the model a plain name for each comparison', function (): void {
     askFor([]);
 
     expect(instructions())
+        ->toContain('"atLeast":"count","lessThan":"count","atMost":"count","moreThan":"count"')
         ->toContain('"atLeast":"number","lessThan":"number","atMost":"number","moreThan":"number"', '"onOrAfter":"date","before":"date","onOrBefore":"date","after":"date"')
-        ->not->toContain('isMin', 'isMax', 'isAfter', 'isBefore');
+        ->not->toContain('isMin')->not->toContain('isMax')->not->toContain('isAfter')->not->toContain('isBefore');
 });

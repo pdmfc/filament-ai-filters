@@ -18,7 +18,8 @@ composer analyse
 composer format
 ```
 
-- Add a test that fails without your change. Tests never call a real provider: use `FilterAgent::fake()`.
+- Add a test that fails without your change. Mutation testing checks it: the code is broken in many small ways, and a test has to notice. It needs [PCOV](https://github.com/krakjoe/pcov) or Xdebug, so it runs in the pull request, or with `composer mutate`.
+- Tests never call a real provider: use `FilterAgent::fake()`.
 - If you add or change a text, do it in every language of `resources/lang`. A test checks that none is missing.
 - Add a line to the "Unreleased" section of `CHANGELOG.md`.
 

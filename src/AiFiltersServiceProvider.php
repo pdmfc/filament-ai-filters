@@ -10,6 +10,9 @@ class AiFiltersServiceProvider extends ServiceProvider
 {
     private const string NAME = 'filament-ai-filters';
 
+    /**
+     * Bootstrap the services of the package.
+     */
     public function boot(): void
     {
         $this->loadTranslationsFrom(__DIR__.'/../resources/lang', self::NAME);
@@ -27,6 +30,9 @@ class AiFiltersServiceProvider extends ServiceProvider
         ], self::NAME.'-translations');
     }
 
+    /**
+     * Register the services of the package.
+     */
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/filament-ai-filters.php', self::NAME);

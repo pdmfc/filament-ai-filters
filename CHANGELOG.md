@@ -4,6 +4,27 @@ Notable changes to this package. The format follows [Keep a Changelog](https://k
 
 ## Unreleased
 
+### Added
+
+- Filament 4 support, from 4.17.1.
+- Filters with a `schema()` of their own are filled in, with the validation rules of their inputs.
+- `mapFilter()`, for filters with inputs that this package does not know.
+- Custom operators of the query builder, when they have one input or none.
+- Names and codes that no filter covers go to the search of the table. Turn it off with `AI_FILTERS_SEARCH=false` or `search(false)`.
+- `except()` takes single inputs of a filter, as in `created_at.created_until`.
+
+### Changed
+
+- The labels of filters with a `schema()`, and the options of their selects, are now sent to the provider. Use `except()` to keep a filter from it.
+- "Filter" now clears filters with a `schema()` and the search of the table, since it can fill them in.
+- `resetState()` of a filter is respected when it is cleared.
+
+### Fixed
+
+- A field that the model names without its filter, as in `country` for `queryBuilder.country`, is understood when there is only one it can be.
+- A count of zero related records, which the query builder does not accept, is reported as not applied.
+- An answer in which the model corrects itself with a second JSON object is read, instead of reported as a failure.
+
 ## 1.0.2 - 2026-12-29
 
 ### Fixed
